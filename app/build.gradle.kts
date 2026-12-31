@@ -13,6 +13,10 @@ val commits = providers.exec {
     isIgnoreExitValue = true
 }.standardOutput.asText.map { it.trim().toIntOrNull() ?: 1 }
 
+// Im veröffentlichten Quellcode steht die Nummer in einer Datei, dort fehlt der Verlauf.
+val number = providers.fileContents(rootProject.layout.projectDirectory.file("version.txt")).asText
+    .map { it.trim().toInt() }.orElse(commits)
+
 android {
     namespace = "app.iptvplayer.tv"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
@@ -21,8 +25,8 @@ android {
         applicationId = "app.iptvplayer.tv"
         minSdk = 25
         targetSdk = 37
-        versionCode = commits.get()
-        versionName = "0.2.${commits.get()}"
+        versionCode = number.get()
+        versionName = "0.2.${number.get()}"
         // Zum Messen neben der angemeldeten App: -PappSuffix=.test
         applicationIdSuffix = providers.gradleProperty("appSuffix").orNull
         // Vorgabe beim Verbinden, steht in local.properties und damit nicht im Repo.
@@ -36,7 +40,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Nur zum Testen auf eigenen Geraeten. Der echte Schluessel kommt mit Version 1.0.
+            // Nur für eigene Geräte. Zum Weitergeben wird danach neu unterschrieben.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

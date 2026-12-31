@@ -2,58 +2,77 @@
 
 # Lyrion88 IPTV
 
-Ein IPTV-Player mit Programmübersicht für Fire TV Sticks (Fire OS, Android), gebaut für die Bedienung mit der
-Fernbedienung. Er spielt einen eigenen Xtream-Codes-Zugang ab.
+**English** · [Deutsch](README.de.md)
 
-*IPTV player with EPG for Fire TV sticks, for use with your own Xtream Codes account. The interface is in German.*
+An IPTV player with a programme guide for Fire TV sticks (Fire OS, Android), built for the remote control. It plays your own
+Xtream Codes account. The interface is in German.
 
-**Die App enthält keine Sender, Filme oder Zugänge und vermittelt auch keine.** Du brauchst einen eigenen Zugang bei einem
-Anbieter, der die Inhalte rechtmäßig anbietet.
+**The app contains no channels, films or accounts and does not provide any.** You need your own account with a provider that
+is entitled to offer the content.
 
-![Senderliste](docs/bilder/live.png)
+![Channel list](docs/bilder/live.png)
 
-## Was die App kann
-- Live-TV, Filme und Serien mit den Kategorien des Anbieters, Suche, Favoriten und den letzten 10
-- Programmübersicht (EPG) mit Zeitraster, Zuordnung auch von Hand
-- Weiterschauen an der letzten Stelle, Staffeln und Folgen, nächste Folge
-- Zwei Sender gleichzeitig, nebeneinander oder klein im Bild
-- Tonspuren, Untertitel, Bildformat, Durchreichen an die Soundbar, eigene Dekoder für MP2, DTS und TrueHD
-- Profile mit eigenem Verlauf
-- Läuft mit 10.000 Sendern und 50.000 Titeln
+## Features
+- Live TV, films and series in your provider's categories, search, favourites and the last 10 watched
+- Programme guide (EPG) as a time grid, with manual channel mapping if needed
+- Resume where you left off, seasons and episodes, next episode
+- Two channels at once, side by side or picture in picture
+- Audio tracks, subtitles, aspect ratio, passthrough to a soundbar, built-in decoders for MP2, DTS and TrueHD
+- Profiles with their own history
+- Handles 10,000 channels and 50,000 titles
 
-![Programmübersicht](docs/bilder/epg.png)
+![Programme guide](docs/bilder/epg.png)
 
-Die Bilder zeigen erfundene Sender aus dem mitgelieferten Testserver.
+The screenshots show made-up channels from the included test server.
 
-## Geräte
-Fire TV Sticks mit Fire OS 6 oder neuer. Entwickelt und geprüft auf dem Fire TV Stick 4K Max. Sticks mit Vega OS können keine
-Android-Apps ausführen.
+## Devices
+Fire TV sticks with Fire OS 6 or later. Developed and tested on the Fire TV Stick 4K Max. Sticks with Vega OS cannot run
+Android apps.
 
-## Bauen und installieren
-Voraussetzung: JDK 21 in `JAVA_HOME` und das Android SDK, eingetragen in `local.properties` als `sdk.dir`.
+## Install
+1. Download the APK from [Releases](https://github.com/lyrion88/lyrion88-iptv/releases).
+2. On the Fire TV, open the developer options under "My Fire TV" and turn on "ADB debugging".
+3. `adb connect <address of the stick>` and `adb install -r Lyrion88-IPTV-<version>.apk`
+
+Without a computer, a downloader app works too, once you allow it to "Install unknown apps". Updates are installed the same way
+and keep all your data.
+
+Fingerprint of the signing certificate (SHA-256), check it with `apksigner verify --print-certs`:
+`099c1c74f232fa97385bd9a79bbba173e54a761bd049c90a33f7a7fb0d0a7916`
+
+## Build it yourself
+You need JDK 21 in `JAVA_HOME` and the Android SDK, set as `sdk.dir` in `local.properties`.
 
 ```sh
 ./gradlew :core:test :data:testDebugUnitTest :app:testDebugUnitTest
-./gradlew :app:assembleRelease    # APK unter app/build/outputs/apk/release
+./gradlew :app:assembleRelease    # APK in app/build/outputs/apk/release
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-Die APK ist mit dem Debug-Schlüssel deines Rechners unterschrieben. Zum Weitergeben gehört ein eigener Schlüssel hinein.
-Leistung immer mit dem Release-Build beurteilen, der Debug-Build ist deutlich langsamer.
+This APK is signed with your computer's debug key. It therefore cannot be installed over the one from Releases, and you should
+use a key of your own before passing it on. Always judge performance with the release build, the debug build is much slower.
 
-Ohne Anbieter testen: [tools/mock-xtream](tools/mock-xtream/README.md).
+To test without a provider: [tools/mock-xtream](tools/mock-xtream/README.md) (German).
 
-## Abgleich zwischen mehreren Geräten (optional)
-Ohne Server speichert die App alles auf dem Gerät. Ein Server ist hier nicht enthalten, [docs/SYNC.md](docs/SYNC.md)
-beschreibt, was er können muss. Wer einen betreibt, kann dessen Namen vorgeben: `sync.server=sync.example.org` in
-`local.properties` oder `-PsyncServer=…`. Sonst fragt die App danach.
+## Sync between devices (optional)
+Without a server the app keeps everything on the device. A server is not included, [docs/SYNC.md](docs/SYNC.md) (German)
+describes what it has to do. If you run one, you can preset its name with `sync.server=sync.example.org` in
+`local.properties` or `-PsyncServer=…`. Otherwise the app asks for it.
 
-## Lizenz
-[GPL-3.0-or-later](LICENSE), ohne jede Gewährleistung. Du darfst die App nutzen, ändern und weitergeben. Wer sie weitergibt,
-auch verändert, muss den Quellcode unter derselben Lizenz mitliefern. Grund ist auch der eingebaute Dekoder NextLib, der
-selbst unter der GPL-3.0 steht. Alle fremden Bestandteile: [LICENSES/THIRD-PARTY.md](LICENSES/THIRD-PARTY.md).
+## License
+Copyright (C) 2026 lyrion88
 
-Symbol, Banner und Profilbilder entstanden mit einem KI-Bildgenerator und stehen unter derselben Lizenz, soweit daran Rechte
-bestehen. Veränderte Fassungen brauchen bitte einen eigenen Namen.
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-Das Projekt steht in keiner Verbindung zu Amazon. Fire TV ist eine Marke von Amazon.com, Inc. oder ihren verbundenen Unternehmen.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.
+
+In short: you may use, change and share the app. If you pass it on, changed or not, you must also make the source code
+available under the same license. One reason for this choice is the built-in decoder library NextLib, which is itself licensed
+under the GPL-3.0. All third-party components: [LICENSES/THIRD-PARTY.md](LICENSES/THIRD-PARTY.md).
+
+The icon, banner and profile pictures were made with an AI image generator and are covered by the same license as far as any
+rights exist in them. Please give modified versions a name of their own.
+
+This project is not affiliated with Amazon. Fire TV is a trademark of Amazon.com, Inc. or its affiliates.

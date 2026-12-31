@@ -55,8 +55,8 @@ fun AppPage(
         Version("Quellcode", "github.com/lyrion88/lyrion88-iptv")
         if (!state.connected) {
             Text(
-                "Updates kommen über deinen eigenen Server. Verbinde dieses Gerät unter „Geräte“, dann erscheinen " +
-                    "neue Versionen hier.",
+                "Neue Versionen stehen bei GitHub unter „Releases“. Ist dieses Gerät mit einem eigenen Server verbunden, " +
+                    "erscheinen sie hier.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.widthIn(max = 560.dp),
