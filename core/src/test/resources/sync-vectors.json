@@ -1,0 +1,78 @@
+{
+  "info": "Prüfwerte zu docs/SYNC.md. Bytes als Base64url ohne Auffüllung. Das GCM-Tag (16 Bytes) hängt am Chiffrat. keyBox hat keine zusätzlich gesicherten Daten, data die UTF-8-Zeichen von key. keyParts werden mit \\n verbunden. plaintext ist die genaue UTF-8-Zeichenfolge, die verschlüsselt wird.",
+  "householdKey": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "nameKey": "zJ_srXWRAhMQRpqt316HKs_QGr6GeEAchvueOdeUimE",
+  "dataKey": "3Egtnfq1oX7Po4XIflrH9Coj7nYjeHdsfqfsA01VXIo",
+  "keyBox": {
+    "secretDigits": "04719036",
+    "salt": "oKGio6SlpqeoqaqrrK2urw",
+    "iv": "sLGys7S1tre4ubq7",
+    "derivedKey": "NLJ5kU-IL5qSnL_7O9Tmd9bU6lhNeYnp6DsAcmw_Bcc",
+    "keyBox": "oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6uyI19pIrcLpv1KObc5JA44NvzUoilbsjxO02fHZORIYBFoMZH4phRiGmSS3W_AC67g"
+  },
+  "entries": [
+    {
+      "keyParts": [
+        "profile",
+        "default"
+      ],
+      "iv": "EBESExQVFhcYGRob",
+      "plaintext": "{\"type\":\"profile\",\"id\":\"default\",\"name\":\"Jürgen 🎬\",\"color\":3,\"createdAtMs\":1800000000000,\"deleted\":false}",
+      "key": "ht7CjvH8ZKnqUdY_EoauMVcz_6oGCBc47Y2KYmuqDkw",
+      "data": "EBESExQVFhcYGRob-7oDv2LfDKqz0wEII86keLkQT96jLI6jitutXFgIMDdeMb_K7TR8A0GuPGoEz0m8aCvW4UIlufmMkcGeX6PTe_SsGhX7AE86gKPuvK2xowPhETr-wUU02DlOlGpQMq7VnwNvPTLmfesl6lJoEdTfgJRWH8cdVcPimBEqOC4"
+    },
+    {
+      "keyParts": [
+        "watch",
+        "default",
+        "main",
+        "Episode",
+        "4711"
+      ],
+      "iv": "ICEiIyQlJicoKSor",
+      "plaintext": "{\"type\":\"watch\",\"profileId\":\"default\",\"source\":\"main\",\"kind\":\"Episode\",\"id\":\"4711\",\"title\":\"Die Brücke über den Fluß 🍿\",\"subtitle\":\"Staffel 1, Folge 3 – „Öl“\",\"imageUrl\":null,\"parentId\":\"12\",\"positionMs\":754000,\"durationMs\":2580000}",
+      "key": "PAO68v09vOXi44QmqOQAQkJnlnxwff6M5up4yhvWogA",
+      "data": "ICEiIyQlJicoKSormD3cNZ_VOrRsblPhvltdxm4t54zD5BJuY8h3ECiT4GI89m_Cu4FmNXlVUB59a5-KPxWYvUMYebZEgE7Iv-d8_tJ2SUnnrROHrjvdo6EsxC7Z9KGx8ltNlyGw-7tRSOBJ8ZV7RtMbDCd2zhlL-Pe4D1dUJBa200ImEA15zToW5YmziA0ByQ_6qpKN5vCeMPKork4d1ABjlLF5mEKbmNWyorFYD7iFVy1bvsTVAdCUou2UsAY0uaKQyDAekePXyJMWHqPbBRaQ_-PcG7AjZUvBhfnsH1SZcf2NqkxDB-GC5YKyLziSg46kQxYf2XHkm0XAUPljL3X2Fk0LJ4k1RTxdoQNTK0Pz"
+    },
+    {
+      "keyParts": [
+        "favorite",
+        "default",
+        "main",
+        "Live",
+        "42"
+      ],
+      "iv": "MDEyMzQ1Njc4OTo7",
+      "plaintext": "{\"type\":\"favorite\",\"profileId\":\"default\",\"source\":\"main\",\"kind\":\"Live\",\"id\":\"42\",\"favorite\":true}",
+      "key": "BHBxKJ-qI_4pKfMIqqVDROUZMfomSFkuyMR39p9G-n0",
+      "data": "MDEyMzQ1Njc4OTo7jjNN9dSTcZCkcqvfRGVIWbRqSobyKkStkOwSOUD7mRpk4Vl_ZzEZVN_n3aQPOURx0kMK8jkl0VeVWHOct0keM6jozoVpwfAHQBo010D-e6D4rAmyCuR3lLWCfygxeml7gBC9mXDarD5dMP2iL67z1iw"
+    },
+    {
+      "keyParts": [
+        "shared",
+        "EpgChoice",
+        "Das Erste HD Österreich"
+      ],
+      "iv": "QEFCQ0RFRkdISUpL",
+      "plaintext": "{\"type\":\"shared\",\"kind\":\"EpgChoice\",\"id\":\"Das Erste HD Österreich\",\"value\":null}",
+      "key": "7zR7PWC0OlXXFLapzrkZHZddulvkgTxuMuHMRZfGWQ4",
+      "data": "QEFCQ0RFRkdISUpL4IXiPTMMtsw0o84LeV3elOgn1kCujz88aKe_xzBNwqq5yR-oPv_-tc970x6Rc_5Tb2XympYeuMje8q0mBfHx_qN2vBISBq5t7NYEcj5G6tyoX3YKYntSD50w338z8JZe3Q"
+    }
+  ],
+  "join": {
+    "device": {
+      "privateKey": "ERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzA",
+      "publicKey": "BExjNuO4s953G2E6HHoXNINM1pwaT1_-yyQMY7wN2xV09olsXRTKROADd5HCMAMzJZpxuQHlJYV10QfluKxItCQ",
+      "nonce": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+      "commit": "QZ8mkaduQmEQOAm8mMDjk9NwFJzeW94wtB74oth7QHs"
+    },
+    "computer": {
+      "privateKey": "cXJzdHV2d3h5ent8fX5_gIGCg4SFhoeIiYqLjI2Oj5A",
+      "publicKey": "BIq1R8YOMcADIRXIld3u1tgxm12mLkqS3tHfA6h5sZDNxQGq-hDD0s9FZsbFNme5Ym0S6X7SKc6QuMopoGQn3Vg",
+      "nonce": "kJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq8"
+    },
+    "number": "0171",
+    "iv": "wMHCw8TFxsfIycrL",
+    "keyBox": "wMHCw8TFxsfIycrL3zU6CXsOEfK68E4q3EElmxsv76Faviqvt2VA4-5_WVzVVYqGUdPhRKodWQ3vNJRV"
+  }
+}
