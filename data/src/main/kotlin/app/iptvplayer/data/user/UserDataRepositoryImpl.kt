@@ -23,7 +23,7 @@ private const val HISTORY_SIZE = 10
  * - [episodePositions] liefert auch zu Ende gesehene Folgen mit ihrer rohen Stelle. Gesehen ist eine Folge,
  *   wenn [WatchProgress.isFinished] für Stelle und Dauer gilt. Am Ende der Wiedergabe speichert der Player
  *   deshalb Stelle = Dauer.
- * - [continueWatching] zeigt je Serie nur die zuletzt angefangene Folge.
+ * - [continueWatching] zeigt je Serie nur die zuletzt gesehene Folge, auch wenn sie zu Ende ist.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserDataRepositoryImpl(
@@ -39,12 +39,19 @@ class UserDataRepositoryImpl(
         dao.history(profile, HISTORY_SIZE).map { rows -> rows.map { it.toItem() } }
     }
 
-    override val recentChannels: Flow<List<String>> = ofProfile { dao.recentChannels(it, HISTORY_SIZE) }
+    override fun recent(kind: ContentKind): Flow<List<String>> = ofProfile { profile ->
+        when (kind) {
+            ContentKind.Live -> dao.recent(profile, WatchKind.Channel, HISTORY_SIZE)
+            ContentKind.Movie -> dao.recent(profile, WatchKind.Movie, HISTORY_SIZE)
+            ContentKind.Series -> dao.recentSeries(profile, HISTORY_SIZE)
+        }
+    }
 
     override val continueWatching: Flow<List<WatchItem>> = ofProfile { profile ->
         dao.positioned(profile).map { rows ->
-            rows.filter { WatchProgress.isResumable(it.positionMs, it.durationMs) }
+            rows.filter { WatchProgress.isStarted(it.positionMs) }
                 .distinctBy { row -> row.parentId?.takeIf { row.kind == WatchKind.Episode } ?: (row.kind to row.id) }
+                .filter { it.kind == WatchKind.Episode || !WatchProgress.isFinished(it.positionMs, it.durationMs) }
                 .map { it.toItem() }
         }
     }.flowOn(Dispatchers.Default)

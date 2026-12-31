@@ -84,11 +84,19 @@ class EpisodeOrderTest {
     fun resumesTheLastWatchedUnfinishedEpisode() {
         val saved = positions(
             Triple("1-1", 10 * MINUTE, 1L),
+            Triple("2-1", HOUR, 2L),
             Triple("1-3", 20 * MINUTE, 3L),
-            Triple("2-1", HOUR, 4L),
         )
 
         assertEquals(Triple("1-3", 20 * MINUTE, "Folge 3 fortsetzen"), target(saved))
+    }
+
+    @Test
+    fun anEpisodeFinishedLaterCountsMoreThanAnOldUnfinishedOne() {
+        val old = Triple("1-1", 10 * MINUTE, 1L)
+        assertEquals("2-2", target(positions(old, Triple("2-1", HOUR, 2L))).first)
+        // Nach dem Finale bleibt das Angefangene.
+        assertEquals("1-1", target(positions(old, Triple("2-2", HOUR, 2L))).first)
     }
 
     @Test

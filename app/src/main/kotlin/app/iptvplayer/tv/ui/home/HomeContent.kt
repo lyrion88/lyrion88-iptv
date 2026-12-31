@@ -24,9 +24,11 @@ class HomeContent(
     /** Fuer das Raster, das viele Sender auf einmal laedt. */
     val guideProgrammes: ProgrammeSource,
     val movies: TitleStore,
+    val recentMovies: List<String>,
     val favoriteMovies: List<String>,
     val movieCategories: List<Pair<Category, Int>>,
     val series: TitleStore,
+    val recentSeries: List<String>,
     val favoriteSeries: List<String>,
     val seriesCategories: List<Pair<Category, Int>>,
     val continueWatching: List<WatchItem>,
@@ -41,7 +43,9 @@ fun rememberHomeContent(services: AppServices, catalogVersion: Long?): HomeConte
             ChannelDirectory(categories.map { it.first }, channels)
         }.flowOn(Dispatchers.Default)
     }.collectAsState(null)
-    val recentIds by remember(services) { services.userData.recentChannels }.collectAsState(emptyList())
+    val recentIds by remember(services) { services.userData.recent(ContentKind.Live) }.collectAsState(emptyList())
+    val recentMovies by remember(services) { services.userData.recent(ContentKind.Movie) }.collectAsState(emptyList())
+    val recentSeries by remember(services) { services.userData.recent(ContentKind.Series) }.collectAsState(emptyList())
     val continueWatching by remember(services) { services.userData.continueWatching }.collectAsState(emptyList())
     val favorites by remember(services) { services.userData.favorites(ContentKind.Live) }.collectAsState(emptySet())
     val favoriteMovies by remember(services) { services.userData.favorites(ContentKind.Movie) }.collectAsState(emptySet())
@@ -59,8 +63,8 @@ fun rememberHomeContent(services: AppServices, catalogVersion: Long?): HomeConte
     val recent = remember(channels, recentIds) { recentIds.mapNotNull(channels.byId::get) }
     return HomeContent(
         channels, recent, favorites, programmes, guideProgrammes,
-        movies, favoriteMovies.toList(), movieCategories,
-        series, favoriteSeries.toList(), seriesCategories,
+        movies, recentMovies, favoriteMovies.toList(), movieCategories,
+        series, recentSeries, favoriteSeries.toList(), seriesCategories,
         continueWatching,
     )
 }

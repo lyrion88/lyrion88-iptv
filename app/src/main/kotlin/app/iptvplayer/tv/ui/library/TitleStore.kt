@@ -8,9 +8,12 @@ import app.iptvplayer.core.Series
 import app.iptvplayer.core.TitleFilter
 import app.iptvplayer.core.WatchItem
 import app.iptvplayer.core.WatchKind
+import app.iptvplayer.data.user.WatchProgress
 import app.iptvplayer.tv.ui.browse.BrowseItem
 import app.iptvplayer.tv.ui.browse.BrowseRow
 import app.iptvplayer.tv.ui.browse.CardShape
+import app.iptvplayer.tv.ui.details.episodeLine
+import app.iptvplayer.tv.ui.details.nextEpisode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -48,11 +51,21 @@ class TitleStore(private val catalog: CatalogRepository, val kind: ContentKind) 
             }
         }.filter { it.items.isNotEmpty() }.also { categoryRows = it }
 
-        val started = continueWatching.mapNotNull(::watchCard).distinctBy { it.id }
+        val started = started(continueWatching)
         val rows = if (started.isEmpty()) fixed
         else listOf(BrowseRow(CONTINUE, "Weiterschauen", CardShape.Landscape, started)) + fixed
         overview = continueWatching to rows
         return rows
+    }
+
+    private suspend fun started(items: List<WatchItem>): List<BrowseItem> {
+        val cards = LinkedHashMap<String, BrowseItem>()
+        for (item in items) {
+            if (cards.size == ROW_SIZE) break
+            val card = watchCard(item) ?: continue
+            if (card.id !in cards) cards[card.id] = card
+        }
+        return cards.values.toList()
     }
 
     private suspend fun query(filter: TitleFilter, limit: Int = Int.MAX_VALUE): List<BrowseItem> =
@@ -64,12 +77,13 @@ class TitleStore(private val catalog: CatalogRepository, val kind: ContentKind) 
             }
         }
 
-    private fun watchCard(item: WatchItem): BrowseItem? {
+    private suspend fun watchCard(item: WatchItem): BrowseItem? {
         val id = when {
             kind == ContentKind.Movie && item.kind == WatchKind.Movie -> item.id
             kind == ContentKind.Series && item.kind == WatchKind.Episode -> item.parentId
             else -> null
         } ?: return null
+        if (WatchProgress.isFinished(item.positionMs, item.durationMs)) return followingCard(id, item)
         return BrowseItem(
             id = id,
             title = item.title,
@@ -77,6 +91,16 @@ class TitleStore(private val catalog: CatalogRepository, val kind: ContentKind) 
             image = item.imageUrl,
             progress = if (item.durationMs > 0) item.positionMs.toFloat() / item.durationMs else null,
         )
+    }
+
+    /** Die Folge nach der zu Ende gesehenen, null nach der letzten. */
+    private suspend fun followingCard(seriesId: String, watched: WatchItem): BrowseItem? {
+        // Auf einem anderen Geraet gesehen: Welche Folge kommt, zeigt dann erst die Detailseite.
+        val details = catalog.storedSeriesDetails(seriesId)
+            ?: return BrowseItem(seriesId, watched.title, "Nächste Folge", image = watched.imageUrl)
+        val next = nextEpisode(details, watched.id) ?: return null
+        val image = next.imageUrl ?: details.series.backdropUrl ?: details.series.posterUrl
+        return BrowseItem(seriesId, watched.title, episodeLine(next), image = image)
     }
 }
 

@@ -134,11 +134,20 @@ internal abstract class UserDao {
 
     @Query(
         """
-        SELECT id FROM watch WHERE profileId = :profile AND source = '$MAIN_SOURCE' AND kind = 'Channel'
+        SELECT id FROM watch WHERE profileId = :profile AND source = '$MAIN_SOURCE' AND kind = :kind
         ORDER BY watchedAtMs DESC, rowid DESC LIMIT :limit
         """,
     )
-    abstract fun recentChannels(profile: String, limit: Int): Flow<List<String>>
+    abstract fun recent(profile: String, kind: WatchKind, limit: Int): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT parentId FROM watch
+        WHERE profileId = :profile AND source = '$MAIN_SOURCE' AND kind = 'Episode' AND parentId IS NOT NULL
+        GROUP BY parentId ORDER BY MAX(watchedAtMs) DESC, MAX(rowid) DESC LIMIT :limit
+        """,
+    )
+    abstract fun recentSeries(profile: String, limit: Int): Flow<List<String>>
 
     /** Vorauswahl für "Weiterschauen", die genauen Regeln stehen in [WatchProgress]. */
     @Query(

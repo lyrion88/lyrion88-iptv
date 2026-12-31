@@ -41,6 +41,7 @@ class ContentSyncTest {
         override suspend fun series(filter: TitleFilter) = error("unbenutzt")
         override suspend fun movieDetails(id: String) = error("unbenutzt")
         override suspend fun seriesDetails(id: String) = error("unbenutzt")
+        override suspend fun storedSeriesDetails(id: String) = error("unbenutzt")
     }
     private val epg = object : EpgRepository {
         override val refreshedAtMs = epgAt

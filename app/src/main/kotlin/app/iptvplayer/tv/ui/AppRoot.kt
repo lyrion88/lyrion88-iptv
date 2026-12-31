@@ -44,10 +44,10 @@ import app.iptvplayer.tv.BuildConfig
 import app.iptvplayer.tv.ui.browse.BrowseItem
 import app.iptvplayer.tv.ui.details.MovieDetailsScreen
 import app.iptvplayer.tv.ui.details.SeriesDetailsScreen
+import app.iptvplayer.tv.ui.details.episodeLine
 import app.iptvplayer.tv.ui.details.nextEpisode
 import app.iptvplayer.tv.ui.details.previousEpisode
 import app.iptvplayer.tv.ui.details.startOf
-import app.iptvplayer.tv.ui.details.seasonName
 import app.iptvplayer.tv.ui.devices.ConnectScreen
 import app.iptvplayer.tv.ui.devices.DevicesPage
 import app.iptvplayer.tv.ui.epg.AssignScreen
@@ -398,7 +398,7 @@ private fun Episode.toVodItem(series: Series, urls: XtreamUrls, startMs: Long) =
     kind = WatchKind.Episode,
     id = id,
     title = series.title,
-    subtitle = listOf(seasonName(season), "Folge $number", title).distinct().filter { it.isNotBlank() }.joinToString(" · "),
+    subtitle = episodeLine(this),
     url = urls.episode(this),
     imageUrl = imageUrl ?: series.backdropUrl ?: series.posterUrl,
     parentId = series.id,

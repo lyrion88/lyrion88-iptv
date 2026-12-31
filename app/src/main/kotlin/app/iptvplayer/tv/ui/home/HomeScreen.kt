@@ -118,7 +118,8 @@ fun HomeScreen(
             Section.Movies -> key(section) {
                 LibraryScreen(
                     "Alle Filme", "In allen Filmen suchen",
-                    content.movies, content.favoriteMovies, content.movieCategories, content.continueWatching,
+                    content.movies, content.recentMovies, content.favoriteMovies, content.movieCategories,
+                    content.continueWatching,
                     returning = pendingReturn == ReturnTo.ToTitle,
                     onClick = { onOpenTitle(ContentKind.Movie, it) },
                 )
@@ -126,7 +127,8 @@ fun HomeScreen(
             Section.Series -> key(section) {
                 LibraryScreen(
                     "Alle Serien", "In allen Serien suchen",
-                    content.series, content.favoriteSeries, content.seriesCategories, content.continueWatching,
+                    content.series, content.recentSeries, content.favoriteSeries, content.seriesCategories,
+                    content.continueWatching,
                     returning = pendingReturn == ReturnTo.ToTitle,
                     onClick = { onOpenTitle(ContentKind.Series, it) },
                 )

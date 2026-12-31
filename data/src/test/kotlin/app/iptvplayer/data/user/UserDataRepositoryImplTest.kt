@@ -78,7 +78,18 @@ class UserDataRepositoryImplTest {
     fun recentChannelsAreNotDisplacedByMovies() = runBlocking {
         repeat(12) { save(channel("c$it")) }
         repeat(10) { save(movie("m$it")) }
-        assertEquals((11 downTo 2).map { "c$it" }, repository.recentChannels.first())
+        assertEquals((11 downTo 2).map { "c$it" }, repository.recent(ContentKind.Live).first())
+        assertEquals((9 downTo 0).map { "m$it" }, repository.recent(ContentKind.Movie).first())
+    }
+
+    @Test
+    fun recentSeriesListsEachSeriesOnceEvenWhenFinished() = runBlocking {
+        save(episode("a1", "a", position = 10 * MINUTE))
+        save(episode("b1", "b", position = 10 * MINUTE))
+        repeat(12) { save(movie("m$it")) }
+        save(episode("a2", "a", position = 45 * MINUTE, duration = 45 * MINUTE))
+
+        assertEquals(listOf("a", "b"), repository.recent(ContentKind.Series).first())
     }
 
     @Test
@@ -145,7 +156,8 @@ class UserDataRepositoryImplTest {
         save(movie("m", position = 10 * MINUTE))
         save(episode("e3", "s", position = HOUR))
 
-        assertEquals(listOf("m", "e2"), continueWatching())
+        // Zu Ende gesehen: Die Serie bleibt, sie geht mit der naechsten Folge weiter.
+        assertEquals(listOf("e3", "m"), continueWatching())
     }
 
     @Test

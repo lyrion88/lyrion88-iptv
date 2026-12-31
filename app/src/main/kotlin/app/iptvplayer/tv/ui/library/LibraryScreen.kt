@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 
 private const val OVERVIEW = "overview"
 private const val ALL = "all"
+private const val RECENT = "recent"
 private const val FAVORITES = "favorites"
 private const val COLUMNS = 6
 private const val TYPING_DELAY_MS = 200L
@@ -57,6 +58,8 @@ fun LibraryScreen(
     allTitle: String,
     searchHint: String,
     store: TitleStore,
+    /** Die letzten 10, auch zu Ende gesehene. „Weiterschauen“ zeigt nur angefangene. */
+    recent: List<String>,
     favorites: List<String>,
     categories: List<Pair<Category, Int>>,
     continueWatching: List<WatchItem>,
@@ -64,10 +67,11 @@ fun LibraryScreen(
     returning: Boolean,
     onClick: (BrowseItem) -> Unit,
 ) {
-    val entries = remember(categories, favorites.size) {
+    val entries = remember(categories, recent.size, favorites.size) {
         buildList {
             add(CategoryEntry(OVERVIEW, "Übersicht"))
             add(CategoryEntry(ALL, allTitle))
+            if (recent.isNotEmpty()) add(CategoryEntry(RECENT, "Zuletzt gesehen", recent.size))
             if (favorites.isNotEmpty()) add(CategoryEntry(FAVORITES, "Gemerkt", favorites.size))
             categories.forEachIndexed { i, (category, count) ->
                 add(CategoryEntry(category.id, category.name, count, dividerBefore = i == 0))
@@ -132,6 +136,7 @@ fun LibraryScreen(
         }
 
         val filter = when {
+            shownId == RECENT -> TitleFilter.ByIds(recent)
             shownId == FAVORITES -> TitleFilter.ByIds(favorites)
             shownId != ALL -> TitleFilter.InCategory(shownId)
             query.isBlank() -> TitleFilter.All

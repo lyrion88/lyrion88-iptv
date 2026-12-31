@@ -341,6 +341,10 @@ class CatalogRepositoryImpl internal constructor(
         }
     }
 
+    override suspend fun storedSeriesDetails(id: String): SeriesDetails? = withContext(Dispatchers.IO) {
+        dao.seriesDetails(id)?.let { cachedSeries(it, dao.seriesEntry(id)) }
+    }
+
     private suspend fun detailsUrl(action: String, parameter: Pair<String, String>): String {
         val account = accounts.first() ?: throw ProviderException.Unreachable()
         return XtreamUrls(account).api(action, parameter)

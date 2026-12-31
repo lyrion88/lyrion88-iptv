@@ -9,6 +9,11 @@ import app.iptvplayer.data.user.WatchProgress
 /** Staffel 0 sind die Specials. */
 fun seasonName(number: Int): String = if (number == 0) "Specials" else "Staffel $number"
 
+/** "Staffel 2 · Folge 5 · Titel" */
+fun episodeLine(episode: Episode): String =
+    listOf(seasonName(episode.season), "Folge ${episode.number}", episode.title)
+        .distinct().filter { it.isNotBlank() }.joinToString(" · ")
+
 /** Staffeln mit Folgen in der Reihenfolge der Seite: aufsteigend, Specials zuletzt, Folgen nach Nummer. */
 fun orderedSeasons(details: SeriesDetails): List<Season> = details.seasons
     .filter { it.episodes.isNotEmpty() }
@@ -63,7 +68,8 @@ data class ResumeTarget(val episode: Episode, val positionMs: Long, val kind: Re
 }
 
 /**
- * Die zuletzt gesehene angefangene Folge, sonst die nach der zuletzt zu Ende gesehenen, sonst die erste.
+ * Wo es weitergeht: bei der zuletzt gesehenen Folge, war sie zu Ende bei der danach. Kommt keine mehr, bei einer frueher
+ * angefangenen, sonst bei der ersten.
  * [seasons] kommt aus [orderedSeasons], [positions] aus `episodePositions`. Null ohne Folgen.
  */
 fun resumeTarget(seasons: List<Season>, positions: Map<String, WatchItem>): ResumeTarget? {
@@ -88,8 +94,11 @@ fun resumeTarget(seasons: List<Season>, positions: Map<String, WatchItem>): Resu
             }
         }
     }
-    if (resume != null) return ResumeTarget(resume, resumeAt!!.positionMs, ResumeKind.Continue)
-    val next = finished?.let { nextIn(seasons, it.id) }
+    val following = finished?.let { nextIn(seasons, it.id) }
+    if (resumeAt != null && (following == null || resumeAt.watchedAtMs > finishedAtMs)) {
+        return ResumeTarget(resume!!, resumeAt.positionMs, ResumeKind.Continue)
+    }
+    val next = following
         ?: seasons.firstOrNull()?.episodes?.firstOrNull()
         ?: return null
     return ResumeTarget(next, 0, ResumeKind.Play)

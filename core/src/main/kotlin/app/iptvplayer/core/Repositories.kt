@@ -45,6 +45,9 @@ interface CatalogRepository {
     suspend fun movieDetails(id: String): MovieDetails
     suspend fun seriesDetails(id: String): SeriesDetails
 
+    /** Ohne den Server zu fragen, vielleicht veraltet. Null, wenn die Serie auf diesem Geraet nie offen war. */
+    suspend fun storedSeriesDetails(id: String): SeriesDetails?
+
     /** Letzte Aktualisierung, bei der mindestens eine Art ankam, null vor der ersten. */
     val refreshedAtMs: Flow<Long?>
 
@@ -129,10 +132,13 @@ interface UserDataRepository {
     /** Verlauf ueber alle Arten, hoechstens 10, neueste zuerst. Je Serie nur die letzte Folge. */
     val history: Flow<List<WatchItem>>
 
-    /** IDs der letzten 10 Sender, unabhaengig von Filmen und Serien, neueste zuerst. */
-    val recentChannels: Flow<List<String>>
+    /** IDs der letzten 10 Sender, Filme oder Serien, auch zu Ende gesehene, neueste zuerst. */
+    fun recent(kind: ContentKind): Flow<List<String>>
 
-    /** Angefangene Filme und Folgen, neueste zuerst. Fast fertig Gesehenes fehlt. */
+    /**
+     * Angefangene Filme und je Serie die zuletzt gesehene Folge, neueste zuerst. Ist die Folge zu Ende gesehen, geht es
+     * mit der naechsten weiter. Zu Ende gesehene Filme fehlen.
+     */
     val continueWatching: Flow<List<WatchItem>>
 
     /** Speichert Stelle und Zeitpunkt. */

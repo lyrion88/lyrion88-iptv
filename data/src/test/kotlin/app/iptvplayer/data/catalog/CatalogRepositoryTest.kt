@@ -257,6 +257,8 @@ class CatalogRepositoryTest {
         assertEquals(listOf("Anfang", "Staffel 2"), details.seasons.map { it.name })
         assertEquals("lang", details.series.description)
         assertEquals(details, repository.seriesDetails("20"))
+        assertEquals(details, repository.storedSeriesDetails("20"))
+        assertNull(repository.storedSeriesDetails("nie geoeffnet"))
         assertEquals(1, provider.requests.count { it == "get_series_info" })
 
         provider.answer("get_series", """[{"series_id":20,"name":"Tatort","last_modified":"200"}]""")
