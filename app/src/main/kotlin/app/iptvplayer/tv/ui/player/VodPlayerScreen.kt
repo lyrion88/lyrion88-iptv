@@ -53,9 +53,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.iptvplayer.core.WatchKind
+import app.iptvplayer.core.playback.SCAN_SPEEDS
 import app.iptvplayer.core.playback.SeekState
 import app.iptvplayer.core.playback.formatClock
 import app.iptvplayer.core.playback.nextEpisodeCountdown
+import app.iptvplayer.core.playback.scanPress
+import app.iptvplayer.core.playback.scanStep
 import app.iptvplayer.core.playback.seekPress
 import app.iptvplayer.data.user.WatchProgress
 import coil3.compose.AsyncImage
@@ -76,8 +79,10 @@ private val CONTROLS_HEIGHT = 132.dp
 
 private const val PROGRESS_MS = 10_000L
 private const val TICK_MS = 250L
-private const val SMALL_STEP_MS = 10_000L
-private const val LARGE_STEP_MS = 60_000L
+private const val STEP_MS = 10_000L
+
+/** So oft rueckt die Stelle beim Spulen weiter. */
+private const val SCAN_TICK_MS = 100L
 
 /** Pause nach dem Loslassen, in der weitere Druecke noch zur selben Geste zaehlen. */
 private const val SEEK_APPLY_MS = 600L
@@ -179,6 +184,8 @@ fun VodPlayerScreen(
 
     var position by remember(progress) { mutableLongStateOf(item.startPositionMs) }
     var seek by remember(progress) { mutableStateOf<SeekState?>(null) }
+    // Beim Spulen steht das Bild, danach laeuft es nur weiter, wenn es vorher lief.
+    var resumeAfterScan by remember(progress) { mutableStateOf(false) }
     var nextCancelled by remember(progress) { mutableStateOf(false) }
     var optionsOpen by remember { mutableStateOf(false) }
     // Der gewaehlte Knopf, null bei geschlossener Leiste. Er bleibt beim Wechsel der Folge, zum Weiterblaettern.
@@ -205,6 +212,7 @@ fun VodPlayerScreen(
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         seek = null
+        resumeAfterScan = false
         controlsVisible = true
         progress.save()
     }
@@ -237,7 +245,7 @@ fun VodPlayerScreen(
     LaunchedEffect(progress) {
         // Der erste Wert ist der Stand beim Oeffnen, und den kennt startPositionMs schon.
         savedPosition.distinctUntilChanged().drop(1).collect {
-            val watching = !session.paused && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            val watching = (!session.paused || seek != null) && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             if (!watching && !progress.isOwn(it)) elsewhere = it
         }
     }
@@ -274,31 +282,63 @@ fun VodPlayerScreen(
         controlsTrigger++
     }
 
+    fun endSeek() {
+        seek = null
+        if (resumeAfterScan) session.setPlaying(true)
+        resumeAfterScan = false
+    }
+
     fun applySeek() {
         val target = seek?.targetMs ?: return
         session.seekTo(target)
         position = target
-        seek = null
+        endSeek()
         showControls()
     }
 
     LaunchedEffect(seek) {
         val current = seek ?: return@LaunchedEffect
+        if (current.scan != 0) {
+            delay(SCAN_TICK_MS)
+            val moved = scanStep(seek ?: return@LaunchedEffect, session.durationMs, SystemClock.uptimeMillis())
+            seek = moved
+            if (moved.scan < 0 && moved.targetMs == 0L) applySeek()
+            return@LaunchedEffect
+        }
         delay(if (current.released) SEEK_APPLY_MS else SEEK_LOST_KEY_MS)
         applySeek()
     }
 
-    fun press(direction: Int, step: Long, repeat: Boolean) {
+    fun step(direction: Int, repeat: Boolean) {
         if (session.status is PlaybackStatus.Failed) return
         seek = seekPress(
             seek,
             session.positionMs,
             session.durationMs,
-            step,
+            STEP_MS,
             direction,
             repeat,
             SystemClock.uptimeMillis(),
         ) ?: return
+        showControls()
+    }
+
+    fun scan(direction: Int, repeat: Boolean) {
+        if (session.status is PlaybackStatus.Failed) return
+        seek = scanPress(
+            seek,
+            session.positionMs,
+            session.durationMs,
+            direction,
+            repeat,
+            SystemClock.uptimeMillis(),
+        ) ?: return
+        if (!session.paused) {
+            resumeAfterScan = true
+            session.setPlaying(false)
+        }
+        bar = null
+        optionsOpen = false
         showControls()
     }
 
@@ -371,7 +411,7 @@ fun VodPlayerScreen(
     fun back() {
         when {
             optionsOpen -> optionsOpen = false
-            seek != null -> seek = null
+            seek != null -> endSeek()
             bar != null -> bar = null
             countdown() != null -> nextCancelled = true
             controlsVisible && session.status !is PlaybackStatus.Failed -> controlsVisible = false
@@ -415,15 +455,15 @@ fun VodPlayerScreen(
                     Key.MediaPause -> setPlaying(false)
                     Key.MediaNext -> if (!repeat) switchTo(next)
                     Key.MediaPrevious -> if (!repeat) switchTo(previous)
-                    Key.MediaRewind -> press(-1, LARGE_STEP_MS, repeat)
-                    Key.MediaFastForward -> press(1, LARGE_STEP_MS, repeat)
+                    Key.MediaRewind -> scan(-1, repeat)
+                    Key.MediaFastForward -> scan(1, repeat)
                     else -> {
                         if (optionsOpen) return@onKeyEvent false
                         when (key) {
                             Key.DirectionLeft ->
-                                if (bar != null) moveBar(-1) else press(-1, SMALL_STEP_MS, repeat)
+                                if (bar != null) moveBar(-1) else step(-1, repeat)
                             Key.DirectionRight ->
-                                if (bar != null) moveBar(1) else press(1, SMALL_STEP_MS, repeat)
+                                if (bar != null) moveBar(1) else step(1, repeat)
                             Key.DirectionDown -> if (!repeat) {
                                 applySeek()
                                 if (bar == null) bar = BarAction.PlayPause
@@ -449,7 +489,7 @@ fun VodPlayerScreen(
             .focusable(),
     ) {
         // Angehalten darf der Bildschirmschoner kommen.
-        if (!session.paused) Box(Modifier.keepScreenOn())
+        if (!session.paused || seek != null) Box(Modifier.keepScreenOn())
         val countdown = countdown()
         val showControls = !optionsOpen && (controlsVisible || seek != null)
         VideoLayer(
@@ -557,12 +597,18 @@ private fun Timeline(
     ) {
         if (seek != null) {
             val delta = seek.targetMs - positionMs
-            Text(
-                "${formatClock(seek.targetMs)}   ${if (delta < 0) "−" else "+"}${formatClock(abs(delta))}",
+            Row(
                 Modifier.padding(bottom = 12.dp),
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White,
-            )
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "${formatClock(seek.targetMs)}   ${if (delta < 0) "−" else "+"}${formatClock(abs(delta))}",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                )
+                if (seek.scan != 0) ScanSpeeds(seek)
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(formatClock(shown), style = MaterialTheme.typography.bodyLarge, color = Color.White)
@@ -586,11 +632,35 @@ private fun Timeline(
                 buttons()
             } else {
                 Text(
-                    "OK: hierhin springen · Zurück: abbrechen",
+                    (if (seek.scan != 0) "Nochmal drücken: schneller · " else "") +
+                        "OK: hierhin springen · Zurück: abbrechen",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ScanSpeeds(seek: SeekState) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (seek.scan < 0) "Zurück" else "Vor",
+            Modifier.padding(end = 6.dp),
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+        )
+        for (speed in SCAN_SPEEDS) {
+            val selected = speed == seek.speed
+            Text(
+                "$speed×",
+                Modifier
+                    .background(if (selected) Color.White else Color.Transparent, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (selected) Color.Black else Color.White.copy(alpha = 0.75f),
+            )
         }
     }
 }

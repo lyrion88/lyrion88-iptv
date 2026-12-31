@@ -61,6 +61,65 @@ class SeekTest {
     }
 
     @Test
+    fun `Spultaste laeuft von selbst und wird mit jedem Druck schneller`() {
+        var state = scanPress(null, 60_000, HOUR, 1, false, 0)!!
+        assertEquals(10, state.speed)
+        assertEquals(60_000, state.targetMs)
+        state = scanStep(state, HOUR, 1_000)
+        assertEquals(70_000, state.targetMs)
+        val speeds = List(4) {
+            state = scanPress(state.copy(released = true), 60_000, HOUR, 1, false, 1_000)!!
+            state.speed
+        }
+        assertEquals(listOf(30, 60, 120, 120), speeds)
+        assertEquals(190_000, scanStep(state, HOUR, 2_000).targetMs)
+    }
+
+    @Test
+    fun `Gegenrichtung beginnt sofort und langsam`() {
+        var state = scanPress(null, 600_000, HOUR, 1, false, 0)!!
+        state = scanPress(state, 600_000, HOUR, 1, false, 100)!!
+        state = scanPress(state, 600_000, HOUR, -1, false, 100)!!
+        assertEquals(-1, state.scan)
+        assertEquals(590_000, scanStep(state, HOUR, 1_000).targetMs)
+        assertEquals(30, scanPress(state, 600_000, HOUR, -1, false, 1_000)!!.speed)
+    }
+
+    @Test
+    fun `gehaltene Spultaste schaltet nach und nach hoch`() {
+        var state = scanPress(null, 0, HOUR, 1, false, 0)!!
+        for (time in 400L..1_000L step 50) state = scanPress(state, 0, HOUR, 1, true, time)!!
+        assertEquals(30, state.speed)
+        for (time in 1_050L..4_000L step 50) state = scanPress(state, 0, HOUR, 1, true, time)!!
+        assertEquals(120, state.speed)
+    }
+
+    @Test
+    fun `ein Druck verliert die Zeit seit dem letzten Bild nicht`() {
+        val state = scanPress(null, 0, HOUR, 1, false, 0)!!
+        assertEquals(30_000, scanStep(scanPress(state, 0, HOUR, 1, false, 90)!!, HOUR, 1_000).targetMs)
+    }
+
+    @Test
+    fun `Spulen bleibt an den Enden stehen`() {
+        val back = scanPress(null, 5_000, HOUR, -1, false, 0)!!
+        assertEquals(0, scanStep(back, HOUR, 5_000).targetMs)
+        val forward = scanPress(null, HOUR - 20_000, HOUR, 1, false, 0)!!
+        assertEquals(HOUR - 5_000, scanStep(forward, HOUR, 5_000).targetMs)
+        val late = scanPress(null, HOUR - 2_000, HOUR, 1, false, 0)!!
+        assertEquals(HOUR - 2_000, scanStep(late, HOUR, 5_000).targetMs)
+        assertNull(scanPress(null, 0, 0, 1, false, 0))
+    }
+
+    @Test
+    fun `aus einzelnen Schritten wird Spulen ab der Vorschau`() {
+        val step = seekPress(null, 60_000, HOUR, 10_000, 1, false, 0)!!
+        val scan = scanPress(step, 60_000, HOUR, 1, false, 500)!!
+        assertEquals(70_000, scan.targetMs)
+        assertEquals(80_000, scanStep(scan, HOUR, 1_500).targetMs)
+    }
+
+    @Test
     fun `Uhrzeiten`() {
         assertEquals("0:00", formatClock(-5))
         assertEquals("4:07", formatClock(247_900))

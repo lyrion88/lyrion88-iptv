@@ -15,7 +15,7 @@ is entitled to offer the content.
 ## Features
 - Live TV, films and series in your provider's categories, search, favourites and the last 10 watched
 - Programme guide (EPG) as a time grid, with manual channel mapping if needed
-- Resume where you left off, seasons and episodes, next episode
+- Resume where you left off, seasons and episodes, next episode, rewind and fast-forward at four speeds
 - Two channels at once, side by side or picture in picture
 - Audio tracks, subtitles, aspect ratio, passthrough to a soundbar, built-in decoders for MP2, DTS and TrueHD
 - Profiles with their own history
@@ -35,7 +35,7 @@ Android apps.
 3. `adb connect <address of the stick>` and `adb install -r Lyrion88-IPTV-<version>.apk`
 
 Without a computer, a downloader app works too, once you allow it to "Install unknown apps". Updates are installed the same way
-and keep all your data.
+and keep all your data. What is new: [CHANGELOG.md](CHANGELOG.md)
 
 Fingerprint of the signing certificate (SHA-256), check it with `apksigner verify --print-certs`:
 `099c1c74f232fa97385bd9a79bbba173e54a761bd049c90a33f7a7fb0d0a7916`

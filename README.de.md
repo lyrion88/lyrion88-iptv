@@ -15,7 +15,7 @@ Anbieter, der die Inhalte rechtmäßig anbietet.
 ## Was die App kann
 - Live-TV, Filme und Serien mit den Kategorien des Anbieters, Suche, Favoriten und den letzten 10
 - Programmübersicht (EPG) mit Zeitraster, Zuordnung auch von Hand
-- Weiterschauen an der letzten Stelle, Staffeln und Folgen, nächste Folge
+- Weiterschauen an der letzten Stelle, Staffeln und Folgen, nächste Folge, Vor- und Zurückspulen in vier Stufen
 - Zwei Sender gleichzeitig, nebeneinander oder klein im Bild
 - Tonspuren, Untertitel, Bildformat, Durchreichen an die Soundbar, eigene Dekoder für MP2, DTS und TrueHD
 - Profile mit eigenem Verlauf
@@ -35,7 +35,7 @@ Android-Apps ausführen.
 3. `adb connect <Adresse des Sticks>` und `adb install -r Lyrion88-IPTV-<Version>.apk`
 
 Ohne PC geht es mit einer Downloader-App, der man „Unbekannte Apps installieren“ erlaubt. Updates werden genauso darüber
-installiert, alle Daten bleiben erhalten.
+installiert, alle Daten bleiben erhalten. Was neu ist: [CHANGELOG.md](CHANGELOG.md)
 
 Fingerabdruck des Schlüssels (SHA-256), mit `apksigner verify --print-certs` zu prüfen:
 `099c1c74f232fa97385bd9a79bbba173e54a761bd049c90a33f7a7fb0d0a7916`
